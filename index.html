@@ -29,11 +29,11 @@ img,svg{display:block;max-width:100%}img{height:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 
 /* fixed photo behind everything */
-.bg{position:fixed;inset:0;z-index:0;background:#efe6d4 url(assets/couple.jpg) center 30%/cover no-repeat}
+.bg{position:fixed;inset:-8% 0;z-index:0;background:#efe6d4 url(assets/couple.jpg) center 30%/cover no-repeat;transform:translateY(calc(var(--pg,0)*-6%)) scale(1.04);will-change:transform}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,246,236,.42),rgba(251,246,236,.58) 55%,rgba(251,246,236,.8))}
-@media(min-width:640px){.bg{filter:blur(18px) saturate(1.1);transform:scale(1.1)}.bg::after{background:rgba(251,246,236,.55)}}
+@media(min-width:640px){.bg{filter:blur(18px) saturate(1.1);transform:translateY(calc(var(--pg,0)*-6%)) scale(1.12)}.bg::after{background:rgba(251,246,236,.55)}}
 
-main{position:relative;z-index:1;max-width:520px;margin:0 auto}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;overflow-x:clip}
 @media(min-width:640px){main{background:url(assets/couple.jpg) center top/cover fixed;box-shadow:0 30px 80px rgba(80,60,20,.25)}main::before{content:"";position:absolute;inset:0;background:rgba(251,246,236,.5);pointer-events:none}}
 
 /* card = one screen of the invitation */
@@ -109,8 +109,7 @@ p{margin:0 0 12px}
 .lands{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);align-items:end;margin:16px -6px -10px;direction:ltr}
 .lands svg.map{width:100%;filter:drop-shadow(0 4px 6px rgba(90,60,10,.25))}
 .lands .tie{width:calc(100% + 56px);margin:0 -28px 20%;height:auto;color:var(--gold);overflow:visible}
-.lands .tie path{stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset 2.6s ease .4s}
-.in .lands .tie path{stroke-dashoffset:0}
+.lands .tie path{stroke-dasharray:260;stroke-dashoffset:calc(260px*(1 - var(--e,1)))}
 
 /* countdown */
 .cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 6px}
@@ -201,10 +200,62 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .choose button[data-l=ar]{font:700 19px/1 var(--ar)}
 .choose button:hover,.choose button:focus-visible{background:var(--gold);color:#fff}
 
-/* reveal */
-.js .rv{opacity:0;transform:translateY(22px);transition:opacity 1s ease,transform 1s ease}
-.js .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+/* ===== scroll animations ===== */
+.s{opacity:min(var(--e,1),var(--x,1));transform:translateY(calc((1 - var(--e,1))*56px)) scale(calc(.93 + .07*var(--e,1)))}
+h2.s{filter:blur(calc((1 - var(--e,1))*10px))}
+.frame>.polaroid.s{transform:translateY(calc((1 - var(--e,1))*90px)) rotate(calc(-2.2deg - (1 - var(--e,1))*14deg)) scale(calc(.8 + .2*var(--e,1)))}
+.frame>.env.s{transform:translateY(calc((1 - var(--e,1))*40px)) rotate(calc((1 - var(--e,1))*-18deg)) scale(calc(.6 + .4*var(--e,1)))}
+.frame>.rings.s{transform:rotate(calc((1 - var(--e,1))*-120deg)) scale(calc(.4 + .6*var(--e,1)))}
+.frame>.pill.s{transform:scale(calc(.75 + .25*var(--e,1)))}
+.frame>.lands.s{transform:none;opacity:var(--x,1)}
+.lands .map{transition:none}
+.lands .map:first-child{transform:translateX(calc((1 - var(--e,1))*-85%)) rotate(calc((1 - var(--e,1))*-16deg));opacity:calc(.1 + .9*var(--e,1))}
+.lands .map:last-child{transform:translateX(calc((1 - var(--e,1))*85%)) rotate(calc((1 - var(--e,1))*16deg));opacity:calc(.1 + .9*var(--e,1))}
+.lands .tie{transform:scale(calc(.5 + .5*var(--e,1)))}
+.cd div{transform:translateY(calc((1 - var(--e,1))*var(--d)))}
+.cd div:nth-child(1){--d:20px}.cd div:nth-child(2){--d:44px}.cd div:nth-child(3){--d:68px}.cd div:nth-child(4){--d:92px}
+.cd b.tk{animation:tk .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes tk{from{transform:translateY(-45%);opacity:0}}
+.words .w{opacity:.14;transition:opacity .25s linear}
+/* hero: leaves the screen by shrinking back */
+.hero .frame{transform:scale(calc(1 - .1*var(--l,0))) translateY(calc(var(--l,0)*-40px));opacity:calc(1 - .9*var(--l,0));will-change:transform,opacity}
+/* hero: plays once the doors open */
+.js .hero .bism{clip-path:inset(-20% -5% -20% 105%)}
+.js .hero .names{clip-path:inset(-20% 105% -20% -5%)}
+[dir=rtl].js .hero .names{clip-path:inset(-20% -5% -20% 105%)}
+.js .hero :is(.div,.sub,.date-big,.scroll-hint){opacity:0}
+.js .hero .archimg{opacity:0;transform:scale(.92)}
+.js .hero .archimg img{transform:scale(1.25)}
+.opened .hero .bism{animation:wipe 1.6s cubic-bezier(.6,0,.3,1) .5s forwards}
+.opened .hero .names{animation:wipe 2s cubic-bezier(.6,0,.3,1) 1.9s forwards}
+.opened .hero .div{animation:fade 1s ease 1.2s forwards}
+.opened .hero .archimg{animation:arch 1.6s cubic-bezier(.2,.7,.2,1) .9s forwards}
+.opened .hero .archimg img{animation:zoom 6s cubic-bezier(.2,.7,.2,1) .9s forwards}
+.opened .hero .sub{animation:fade 1s ease 1.6s forwards}
+.opened .hero .date-big{animation:rise 1s ease 3.3s forwards}
+.opened .hero .scroll-hint{animation:fade 1s ease 3.9s forwards}
+@keyframes wipe{to{clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes fade{to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px);letter-spacing:.5em}to{opacity:1;transform:none}}
+@keyframes arch{to{opacity:1;transform:none}}
+@keyframes zoom{to{transform:none}}
+.names.g,h2.g{background-size:220% 100%;animation:shine 7s ease-in-out infinite}
+.opened .hero .names.g{animation:wipe 2s cubic-bezier(.6,0,.3,1) 1.9s forwards,shine 7s ease-in-out 4s infinite}
+@keyframes shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+/* photo moment: arch grows to full screen */
+.moment{position:relative;height:270svh}
+.stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.pic{position:absolute;inset:0;--i:calc(1 - var(--k,0));clip-path:inset(calc(var(--i)*21%) calc(var(--i)*17%) calc(var(--i)*25%) calc(var(--i)*17%) round calc(var(--i)*170px) calc(var(--i)*170px) calc(var(--i)*14px) calc(var(--i)*14px));box-shadow:0 0 0 1px var(--gold)}
+.pic img{width:100%;height:100%;object-fit:cover;object-position:32% 45%;transform:scale(calc(1.3 - .3*var(--k,0)));filter:contrast(1.2) saturate(1.15)}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,246,236,0) 40%,rgba(251,246,236,.92) 88%);opacity:var(--c,0)}
+.mk{position:absolute;top:9svh;left:0;right:0;text-align:center;opacity:calc(1 - 2.5*var(--k,0));color:var(--soft);font-size:16px}
+.cap{position:relative;z-index:2;align-self:end;margin:0 22px 11svh;text-align:center;opacity:var(--c,0);transform:translateY(calc((1 - var(--c,0))*40px))}
+.cap .duaAr{font:700 clamp(22px,6.3vw,30px)/1.7 var(--ard);direction:rtl;margin:0 0 6px}
+.cap p{margin:0;color:var(--navy);font-size:18px;font-style:italic}
+[dir=rtl] .cap p.tr{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}
+ .s,.lands .map,.cd div,.hero .frame,.js .hero *{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}.words .w{opacity:1!important}
+ .moment{height:auto}.stick{position:relative;height:100svh}.pic{--k:1}.cap{--c:1}.pic::after{opacity:1}.mk{display:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -245,7 +296,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 <main>
  <!-- 1 hero -->
  <section class="card hero">
-  <div class="frame rv">
+  <div class="frame">
    <p class="bism g" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
    <div class="div"><i></i><b></b><i></i></div>
    <div class="archimg"><img src="assets/couple.jpg" alt="" width="736" height="1280"></div>
@@ -257,25 +308,37 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
   </div>
  </section>
 
+ <!-- photo moment -->
+ <section class="moment" id="moment" aria-label="Photo">
+  <div class="stick">
+   <div class="pic"><img src="assets/couple.jpg" alt="" width="736" height="1280"></div>
+   <p class="mk" data-t="keep"></p>
+   <div class="cap">
+    <p class="duaAr g" lang="ar">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+    <p class="tr" data-t="barakah"></p>
+   </div>
+  </div>
+ </section>
+
  <!-- 2 verse -->
  <section class="card">
-  <div class="frame rv">
+  <div class="frame">
    <svg class="crest"><use href="#crest"/></svg>
    <h2 class="g" data-t="nameTitle"></h2>
    <p class="sub" data-t="nameSub"></p>
    <div class="div"><i></i><b></b><i></i></div>
-   <p class="ayah" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ</p>
-   <p class="trans" data-t="verse"></p>
+   <p class="ayah words" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ</p>
+   <p class="trans words" data-t="verse"></p>
    <p class="ref" data-t="ref"></p>
    <div class="div"><i></i><b></b><i></i></div>
-   <p class="it pl" data-t="dua"></p>
+   <p class="it pl words" data-t="dua"></p>
    <div class="beads"></div>
   </div>
  </section>
 
  <!-- 3 families + couple -->
  <section class="card">
-  <div class="frame rv">
+  <div class="frame">
    <svg class="crest"><use href="#crest"/></svg>
    <h2 class="g" data-t="loveTitle"></h2>
    <p class="sub" data-t="families"></p>
@@ -307,7 +370,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 
  <!-- 4 countdown -->
  <section class="card">
-  <div class="frame rv">
+  <div class="frame">
    <svg class="crest"><use href="#crest"/></svg>
    <h2 class="g" data-t="cdTitle"></h2>
    <p class="sub" data-t="cdSub"></p>
@@ -326,7 +389,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 
  <!-- 5 details -->
  <section class="card">
-  <div class="frame rv">
+  <div class="frame">
    <svg class="crest"><use href="#crest"/></svg>
    <h2 class="g" data-t="celebTitle"></h2>
    <div class="div"><i></i><b></b><i></i></div>
@@ -341,14 +404,14 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
     <a class="btn" id="calBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-t="calBtn"></span></a>
    </div>
    <div class="div"><i></i><b></b><i></i></div>
-   <p class="it pl" data-t="presence"></p>
+   <p class="it pl words" data-t="presence"></p>
    <div class="beads"></div>
   </div>
  </section>
 
  <!-- 6 rsvp -->
  <section class="card" id="rsvp">
-  <div class="frame rv">
+  <div class="frame">
    <svg class="crest"><use href="#crest"/></svg>
    <h2 class="g" data-t="personal"></h2>
    <div class="div"><i></i><b></b><i></i></div>
@@ -390,7 +453,7 @@ const CONFIG={
 /* ========================= */
 
 const T={
-en:{heroKick:"Together with their families",groomFirst:"Abed",and:" & ",brideFirst:"Ayşe",dateShort:"01 · 01 · 2027",scroll:"Scroll to open",
+en:{heroKick:"Together with their families",groomFirst:"Abed",and:" & ",brideFirst:"Ayşe",dateShort:"01 · 01 · 2027",scroll:"Scroll to open",keep:"Keep scrolling",barakah:"May Allah bless you both, shower His blessings upon you, and unite you in goodness.",
  nameTitle:"In the name of Allah",nameSub:"The Most Merciful, the Most Compassionate",
  verse:"“And among His signs is that He created for you spouses from among yourselves, so that you may find tranquillity in them, and He placed between you affection and mercy. Surely in this are signs for those who reflect.”",
  ref:"Qur’an 30:21",dua:"With faith and good character,\nthis union is warmly welcomed.\nMay Allah bless this marriage\nand complete our joy with goodness.",
@@ -406,7 +469,7 @@ en:{heroKick:"Together with their families",groomFirst:"Abed",and:" & ",brideFir
  wa:{h:"RSVP — Wedding of Abed & Ayşe (1 Jan 2027)",n:"Name",a:"Attendance",y:"Attending",no:"Not attending",c:"Guests",m:"Message"},
  ics:{t:"Wedding of Abed & Ayşe",d:"Renaissance Cairo Mirage City Hotel, New Cairo — 7:00 PM"},
  intro:"Wedding invitation",play:"Play music",pause:"Pause music"},
-ar:{heroKick:"على بركة الله",groomFirst:"عابد",and:" و ",brideFirst:"عائشة",dateShort:"٠١ · ٠١ · ٢٠٢٧",scroll:"مرّر للأسفل",
+ar:{heroKick:"على بركة الله",groomFirst:"عابد",and:" و ",brideFirst:"عائشة",dateShort:"٠١ · ٠١ · ٢٠٢٧",scroll:"مرّر للأسفل",keep:"تابع التمرير",barakah:"",
  nameTitle:"قال تعالى",nameSub:"",verse:"",ref:"سورة الروم ٣٠:٢١",
  dua:"جاءنا من نرتضي دينه وخلقه فرضينا\nفاللهم بارك لنا وأتمّ فرحتنا على خير",
  loveTitle:"بكلِّ محبةٍ وسرورٍ تتشرَّف",families:"",famPreB:"السيد",famB:"سامر خياطة",famB2:"وحرمه",ampChar:"و",famPreG:"المهندس",famG:"شاه فريد أحمد",famG2:"وحرمه",
@@ -421,7 +484,7 @@ ar:{heroKick:"على بركة الله",groomFirst:"عابد",and:" و ",brideFi
  wa:{h:"تأكيد حضور — زفاف عابد وعائشة (١ يناير ٢٠٢٧)",n:"الاسم",a:"الحضور",y:"سأحضر",no:"أعتذر عن الحضور",c:"عدد الأشخاص",m:"رسالة"},
  ics:{t:"زفاف عابد وعائشة",d:"فندق رينيسانس القاهرة ميراج سيتي، القاهرة الجديدة — ٧:٠٠ مساءً"},
  intro:"دعوة زفاف",play:"تشغيل الموسيقى",pause:"إيقاف الموسيقى"},
-tr:{heroKick:"Aileleriyle birlikte",groomFirst:"Abed",and:" & ",brideFirst:"Ayşe",dateShort:"01 · 01 · 2027",scroll:"Davetiyeyi açmak için kaydırın",
+tr:{heroKick:"Aileleriyle birlikte",groomFirst:"Abed",and:" & ",brideFirst:"Ayşe",dateShort:"01 · 01 · 2027",scroll:"Davetiyeyi açmak için kaydırın",keep:"Kaydırmaya devam edin",barakah:"Allah ikinizi de mübarek kılsın, üzerinize bereketini indirsin ve sizi hayırda bir araya getirsin.",
  nameTitle:"Allah’ın adıyla",nameSub:"Rahmân ve Rahîm olan",
  verse:"“Kendileriyle huzura kavuşasınız diye size kendi türünüzden eşler yaratması ve aranızda sevgi ve merhamet var etmesi de O’nun ayetlerindendir. Şüphesiz bunda düşünen bir toplum için ibretler vardır.”",
  ref:"Rûm Suresi 30:21",dua:"Dinine ve ahlakına güvendiğimiz kişi bize geldi,\nbiz de gönülden razı olduk.\nAllah’ım, bu evliliği mübarek kıl\nve sevincimizi hayırla tamamla.",
@@ -440,6 +503,7 @@ tr:{heroKick:"Aileleriyle birlikte",groomFirst:"Abed",and:" & ",brideFirst:"Ayş
 };
 
 const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const html=document.documentElement;
 let lang="en";
 
@@ -453,7 +517,7 @@ function setLang(l){
  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
  const cal=new URLSearchParams({action:"TEMPLATE",text:t.ics.t,dates:"20270101T170000Z/20270101T230000Z",location:"Renaissance Cairo Mirage City Hotel, New Cairo, Egypt",details:t.ics.d});
  $("calBtn").href="https://calendar.google.com/calendar/render?"+cal;
- updMusicLabel();tick();buildWa();
+ updMusicLabel();tick();buildWa();splitWords();requestAnimationFrame(frame);
  try{localStorage.setItem("wlang",l)}catch(e){}
  if(location.hash!=="#"+l)history.replaceState(null,"","#"+l);
 }
@@ -466,7 +530,7 @@ function tick(){
  if(over)return;
  const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
  const p=n=>lang==="ar"?nf(n):String(n).padStart(2,"0");
- $("cdD").textContent=nf(d);$("cdH").textContent=p(h);$("cdM").textContent=p(m);$("cdS").textContent=p(s);
+ [["cdD",nf(d)],["cdH",p(h)],["cdM",p(m)],["cdS",p(s)]].forEach(([id,v])=>{const el=$(id);if(el.textContent!==v){el.textContent=v;if(!reduce){el.classList.remove("tk");void el.offsetWidth;el.classList.add("tk")}}});
 }
 const timer=setInterval(tick,1000);
 
@@ -500,17 +564,49 @@ const intro=$("intro");
 function openInvite(l){
  setLang(l);play();
  intro.classList.add("open");document.body.classList.remove("locked");
- const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ html.classList.add("opened");
  setTimeout(()=>intro.classList.add("gone"),reduce?0:1700);
- setTimeout(reveal,reduce?0:500);
 }
 intro.querySelectorAll(".choose button").forEach(b=>b.addEventListener("click",()=>openInvite(b.dataset.l)));
 document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.l)));
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(T[h]&&h!==lang)setLang(h)});
 
-/* reveal on scroll */
-const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}}),{threshold:.12});
-function reveal(){document.querySelectorAll(".rv").forEach(el=>io.observe(el))}
+/* ===== scroll engine: every frame, each element gets its progress as CSS variables ===== */
+const cl=v=>v<0?0:v>1?1:v;
+const S=[...document.querySelectorAll("main .frame>:not(.beads)")].filter(el=>!el.closest(".hero"));
+S.forEach(el=>el.classList.add("s"));
+const range=el=>el.classList.contains("lands")?.75:el.classList.contains("polaroid")?.7:el.classList.contains("cd")?.5:.34;
+const hero=document.querySelector(".hero"),moment=$("moment");
+let W=[];
+function splitWords(){
+ document.querySelectorAll(".words").forEach(el=>{
+  if(el.querySelector(".w"))return;
+  const parts=el.textContent.split(/(\s+)/);el.textContent="";
+  parts.forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){el.append(t);return}const s=document.createElement("span");s.className="w";s.textContent=t;el.append(s)});
+ });
+ W=[...document.querySelectorAll(".words")].map(el=>({el,ws:[...el.querySelectorAll(".w")],q:-1}));
+}
+let queued=false;
+function frame(){
+ queued=false;if(reduce)return;
+ const vh=innerHeight,sy=scrollY,max=document.documentElement.scrollHeight-vh;
+ html.style.setProperty("--pg",(max>0?sy/max:0).toFixed(4));
+ for(const el of S){
+  const r=el.getBoundingClientRect();if(r.bottom<-vh||r.top>2*vh)continue;
+  el.style.setProperty("--e",cl((vh-r.top)/(vh*range(el))).toFixed(3));
+  el.style.setProperty("--x",cl(r.bottom/(vh*.2)).toFixed(3));
+ }
+ {const r=hero.getBoundingClientRect();hero.style.setProperty("--l",cl(-r.top/(r.height*.85)).toFixed(3))}
+ {const r=moment.getBoundingClientRect(),t=cl(-r.top/(r.height-vh));
+  moment.style.setProperty("--k",cl(t/.55).toFixed(4));moment.style.setProperty("--c",cl((t-.5)/.3).toFixed(3))}
+ for(const o of W){
+  const r=o.el.getBoundingClientRect();if(r.bottom<-vh||r.top>2*vh||!o.ws.length)continue;
+  const q=cl((vh*.88-r.top)/(r.height+vh*.38));if(Math.abs(q-o.q)<.002)continue;o.q=q;
+  const n=o.ws.length;o.ws.forEach((w,i)=>{w.style.opacity=(.14+.86*cl(q*(n+3)-i)).toFixed(2)});
+ }
+}
+const req=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
+addEventListener("scroll",req,{passive:true});addEventListener("resize",req);
 
 /* initial language: #ar / #tr / #en link, else saved, else browser */
 let init=location.hash.slice(1);
